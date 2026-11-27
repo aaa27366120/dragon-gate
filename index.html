@@ -1,198 +1,70 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>射龍門機率分析系統</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, "Microsoft JhengHei", sans-serif;
-      background: #f3f5f8;
-      color: #222;
+      margin: 0; padding: 20px; font-family: Arial, "Microsoft JhengHei", sans-serif;
+      background: #f3f5f8; color: #222;
     }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    h1 {
-      margin-bottom: 8px;
-      color: #24344d;
-    }
-
-    .subtitle {
-      color: #777;
-      font-size: 14px;
-    }
-
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 25px; }
+    h1 { margin-bottom: 8px; color: #24344d; }
+    h2 { font-size: 19px; margin-top: 0; color: #34445c; }
+    .subtitle, .hint { color: #777; font-size: 14px; }
     .panel {
-      background: white;
-      padding: 20px;
-      margin-bottom: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      background: white; padding: 20px; margin-bottom: 18px;
+      border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-
-    h2 {
-      font-size: 19px;
-      margin-top: 0;
-      color: #34445c;
-    }
-
-    .deck-setting {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .deck-setting { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     input {
-      padding: 9px;
-      width: 90px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
+      padding: 9px; width: 90px; border: 1px solid #ccc;
+      border-radius: 6px; font-size: 16px;
     }
-
-    .card-buttons {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-    }
-
+    .card-buttons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
     .card-button {
-      padding: 15px 5px;
-      border: 1px solid #ccd3dd;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 20px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.15s;
+      padding: 15px 5px; border: 1px solid #ccd3dd; border-radius: 8px;
+      background: #fff; font-size: 20px; font-weight: bold; cursor: pointer;
     }
-
-    .card-button:hover {
-      background: #e8eef8;
-      border-color: #526b91;
+    .card-button:hover { background: #e8eef8; border-color: #526b91; }
+    .card-button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .action-button { padding: 11px 18px; border: none; border-radius: 7px; cursor: pointer; font-size: 15px; }
+    .undo-button { background: #e8edf5; color: #34445c; }
+    .reset-button { background: #b93d3d; color: white; }
+    .stats, .probability-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-item, .probability-item {
+      background: #f3f6fa; padding: 15px; border-radius: 8px; text-align: center;
     }
-
-    .card-button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .action-buttons {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    .action-button {
-      padding: 11px 18px;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      font-size: 15px;
-    }
-
-    .undo-button {
-      background: #e8edf5;
-      color: #34445c;
-    }
-
-    .reset-button {
-      background: #b93d3d;
-      color: white;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .stat-item {
-      background: #f3f6fa;
-      padding: 15px;
-      border-radius: 8px;
-      text-align: center;
-    }
-
-    .stat-value {
-      display: block;
-      margin-top: 6px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #294d7a;
-    }
-
-    .card-history {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      min-height: 45px;
-    }
-
+    .stat-value { display: block; margin-top: 6px; font-size: 24px; font-weight: bold; color: #294d7a; }
+    .card-history { display: flex; flex-wrap: wrap; gap: 8px; min-height: 45px; }
     .history-card {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 62px;
-      border: 1px solid #ccd3dd;
-      border-radius: 7px;
-      background: white;
-      font-size: 22px;
-      font-weight: bold;
+      display: flex; align-items: center; justify-content: center; width: 48px; height: 62px;
+      border: 1px solid #ccd3dd; border-radius: 7px; background: white;
+      font-size: 22px; font-weight: bold;
     }
-
-    .empty-message {
-      color: #999;
-      font-size: 14px;
-    }
-
-    .coming-soon {
-      padding: 20px;
-      background: #f3f6fa;
-      border-radius: 8px;
-      color: #777;
-      text-align: center;
-    }
-
+    .empty-message { color: #999; font-size: 14px; }
+    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
+    .probability-count { color: #666; font-size: 13px; margin-top: 4px; }
+    .range-info { margin: 0 0 14px; font-weight: bold; color: #34445c; }
+    .remaining-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .remaining-item { padding: 9px 5px; border-radius: 7px; background: #f3f6fa; text-align: center; font-size: 14px; }
+    .remaining-item strong { display: block; margin-top: 4px; font-size: 17px; color: #294d7a; }
+    .coming-soon { padding: 20px; background: #f3f6fa; border-radius: 8px; color: #777; text-align: center; }
     @media (max-width: 600px) {
-      body {
-        padding: 12px;
-      }
-
-      .card-buttons {
-        grid-template-columns: repeat(4, 1fr);
-      }
-
-      .card-button {
-        padding: 13px 5px;
-      }
+      body { padding: 12px; }
+      .card-buttons { grid-template-columns: repeat(4, 1fr); }
+      .card-button { padding: 13px 5px; }
+      .remaining-grid { grid-template-columns: repeat(4, 1fr); }
+      .panel { padding: 16px; }
     }
   </style>
 </head>
-
 <body>
   <main class="container">
-
     <header>
       <h1>射龍門機率分析系統</h1>
       <div class="subtitle">牌面紀錄與機率分析工具</div>
@@ -200,24 +72,16 @@
 
     <section class="panel">
       <h2>一、牌組設定</h2>
-
       <div class="deck-setting">
         <label for="deckCount">使用牌組數量：</label>
-        <input
-          type="number"
-          id="deckCount"
-          value="1"
-          min="1"
-          max="20"
-        >
-        <span>副</span>
+        <input type="number" id="deckCount" value="1" min="1" max="20">
+        <span>副（每個點數每副 4 張）</span>
       </div>
     </section>
 
     <section class="panel">
       <h2>二、輸入已發出的牌</h2>
       <p>請依照實際發牌順序，點選已經出現的牌。</p>
-
       <div class="card-buttons" id="cardButtons">
         <button class="card-button" data-card="1">A</button>
         <button class="card-button" data-card="2">2</button>
@@ -233,66 +97,58 @@
         <button class="card-button" data-card="12">Q</button>
         <button class="card-button" data-card="13">K</button>
       </div>
-
       <div class="action-buttons">
-        <button class="action-button undo-button" id="undoButton">
-          復原上一張
-        </button>
-
-        <button class="action-button reset-button" id="resetButton">
-          重新洗牌
-        </button>
+        <button class="action-button undo-button" id="undoButton">復原上一張</button>
+        <button class="action-button reset-button" id="resetButton">重新洗牌</button>
       </div>
     </section>
 
     <section class="panel">
       <h2>三、目前牌組狀態</h2>
-
       <div class="stats">
-        <div class="stat-item">
-          已發出牌數
-          <span class="stat-value" id="dealtCount">0</span>
-        </div>
-
-        <div class="stat-item">
-          剩餘牌數
-          <span class="stat-value" id="remainingCount">52</span>
-        </div>
+        <div class="stat-item">已發出牌數<span class="stat-value" id="dealtCount">0</span></div>
+        <div class="stat-item">剩餘牌數<span class="stat-value" id="remainingCount">52</span></div>
       </div>
     </section>
 
     <section class="panel">
       <h2>四、已發出的牌面紀錄</h2>
-      <div class="card-history" id="cardHistory">
-        <span class="empty-message">目前尚無牌面紀錄</span>
+      <div class="card-history" id="cardHistory"><span class="empty-message">目前尚無牌面紀錄</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>五、目前各點數剩餘張數</h2>
+      <div class="remaining-grid" id="remainingGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>六、下一張牌機率分析</h2>
+      <p class="hint">以下暫以「最近輸入的兩張牌」作為門柱兩側，依目前剩餘牌數計算。尚未套用桃園、彰化等地方規則。</p>
+      <p class="range-info" id="rangeInfo">請先輸入至少兩張牌</p>
+      <div class="probability-grid">
+        <div class="probability-item">區間內<span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
+        <div class="probability-item">區間外（不含撞柱）<span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
+        <div class="probability-item">撞柱<span class="probability-value" id="postProbability">—</span><div class="probability-count" id="postCount">—</div></div>
+        <div class="probability-item">合計<span class="probability-value" id="totalProbability">—</span><div class="probability-count">三種結果機率總和</div></div>
       </div>
     </section>
 
     <section class="panel">
-      <h2>五、機率分析</h2>
-      <div class="coming-soon">
-        機率計算功能將於下一階段建立。
-      </div>
+      <h2>七、下注建議</h2>
+      <div class="coming-soon">下注分析與期望值計算功能將於後續階段建立。</div>
     </section>
-
-    <section class="panel">
-      <h2>六、下注建議</h2>
-      <div class="coming-soon">
-        下注分析與期望值計算功能將於後續階段建立。
-      </div>
-    </section>
-
   </main>
 
+  <script src="js/probability.js"></script>
   <script>
     const deckCountInput = document.getElementById("deckCount");
     const cardButtons = document.querySelectorAll(".card-button");
     const dealtCountDisplay = document.getElementById("dealtCount");
     const remainingCountDisplay = document.getElementById("remainingCount");
     const cardHistoryDisplay = document.getElementById("cardHistory");
+    const remainingGrid = document.getElementById("remainingGrid");
     const undoButton = document.getElementById("undoButton");
     const resetButton = document.getElementById("resetButton");
-
     let cardHistory = [];
 
     function getDeckCount() {
@@ -300,28 +156,66 @@
     }
 
     function getCardName(number) {
-      const names = {
-        1: "A",
-        11: "J",
-        12: "Q",
-        13: "K"
-      };
+      return ({ 1: "A", 11: "J", 12: "Q", 13: "K" })[number] || String(number);
+    }
 
-      return names[number] || String(number);
+    function getRemainingCounts() {
+      const counts = Array(13).fill(getDeckCount() * 4);
+      cardHistory.forEach((card) => { counts[card - 1] -= 1; });
+      return counts;
+    }
+
+    function formatPercent(value) {
+      return value.toFixed(2) + "%";
+    }
+
+    function renderProbability(remainingCounts) {
+      const ids = ["inside", "outside", "post"];
+      if (cardHistory.length < 2) {
+        document.getElementById("rangeInfo").textContent = "請先輸入至少兩張牌";
+        ids.forEach((id) => {
+          document.getElementById(id + "Probability").textContent = "—";
+          document.getElementById(id + "Count").textContent = "—";
+        });
+        document.getElementById("totalProbability").textContent = "—";
+        return;
+      }
+
+      const first = cardHistory[cardHistory.length - 2];
+      const second = cardHistory[cardHistory.length - 1];
+      const result = window.DragonGateProbability.calculateProbabilities(
+        remainingCounts, first, second
+      );
+
+      document.getElementById("rangeInfo").textContent =
+        "目前門柱：" + getCardName(first) + " 與 " + getCardName(second) +
+        (result.isPair ? "（對子）" : "（由小到大：" + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
+
+      ids.forEach((id) => {
+        document.getElementById(id + "Probability").textContent =
+          formatPercent(result.percentages[id]);
+        document.getElementById(id + "Count").textContent =
+          result.counts[id] + " 張 / " + result.total + " 張";
+      });
+
+      const sum = result.percentages.inside + result.percentages.outside + result.percentages.post;
+      document.getElementById("totalProbability").textContent = formatPercent(sum);
     }
 
     function updateDisplay() {
       const totalCards = getDeckCount() * 52;
-      const remainingCards = totalCards - cardHistory.length;
+      const remainingCounts = getRemainingCounts();
+      const remainingCards = remainingCounts.reduce((sum, count) => sum + count, 0);
 
       dealtCountDisplay.textContent = cardHistory.length;
       remainingCountDisplay.textContent = remainingCards;
-
       cardHistoryDisplay.innerHTML = "";
 
       if (cardHistory.length === 0) {
-        cardHistoryDisplay.innerHTML =
-          '<span class="empty-message">目前尚無牌面紀錄</span>';
+        const empty = document.createElement("span");
+        empty.className = "empty-message";
+        empty.textContent = "目前尚無牌面紀錄";
+        cardHistoryDisplay.appendChild(empty);
       } else {
         cardHistory.forEach((card) => {
           const cardElement = document.createElement("div");
@@ -331,25 +225,29 @@
         });
       }
 
+      remainingGrid.innerHTML = "";
+      remainingCounts.forEach((count, index) => {
+        const item = document.createElement("div");
+        item.className = "remaining-item";
+        item.textContent = getCardName(index + 1);
+        const amount = document.createElement("strong");
+        amount.textContent = count + " 張";
+        item.appendChild(amount);
+        remainingGrid.appendChild(item);
+      });
+
       cardButtons.forEach((button) => {
         const cardNumber = Number(button.dataset.card);
-        const usedCount = cardHistory.filter(
-          card => card === cardNumber
-        ).length;
-
-        const availableCount = getDeckCount() * 4 - usedCount;
-
-        button.disabled = availableCount <= 0;
+        button.disabled = remainingCounts[cardNumber - 1] <= 0;
       });
+
+      renderProbability(remainingCounts);
     }
 
     cardButtons.forEach((button) => {
       button.addEventListener("click", () => {
         const cardNumber = Number(button.dataset.card);
-        const availableCount = getDeckCount() * 4 -
-          cardHistory.filter(card => card === cardNumber).length;
-
-        if (availableCount > 0) {
+        if (getRemainingCounts()[cardNumber - 1] > 0) {
           cardHistory.push(cardNumber);
           updateDisplay();
         }
@@ -364,9 +262,7 @@
     });
 
     resetButton.addEventListener("click", () => {
-      const confirmed = confirm("確定要重新洗牌並清除所有牌面紀錄嗎？");
-
-      if (confirmed) {
+      if (confirm("確定要重新洗牌並清除所有牌面紀錄嗎？")) {
         cardHistory = [];
         updateDisplay();
       }
@@ -374,13 +270,15 @@
 
     deckCountInput.addEventListener("change", () => {
       const newCount = getDeckCount();
-
       deckCountInput.value = newCount;
 
-      if (cardHistory.length > newCount * 52) {
-        cardHistory = cardHistory.slice(0, newCount * 52);
-      }
-
+      // 若減少牌組數量，保留仍符合新牌組張數上限的紀錄。
+      const keptCounts = Array(13).fill(0);
+      cardHistory = cardHistory.filter((card) => {
+        if (keptCounts[card - 1] >= newCount * 4) return false;
+        keptCounts[card - 1] += 1;
+        return true;
+      });
       updateDisplay();
     });
 
