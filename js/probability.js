@@ -35,7 +35,8 @@
 
     let aboveCount = 0;
     let belowCount = 0;
-    if (isPair) {
+    const isSevenEight = (firstCard === 7 && secondCard === 8) || (firstCard === 8 && secondCard === 7);
+    if (isPair || isSevenEight) {
       for (let value = firstCard + 1; value <= 13; value += 1) aboveCount += remainingCounts[value - 1];
       for (let value = 1; value < firstCard; value += 1) belowCount += remainingCounts[value - 1];
     }
@@ -53,7 +54,7 @@
       post: probabilities.post * 100
     };
 
-    if (isPair) {
+    if (isPair || isSevenEight) {
       counts.above = aboveCount;
       counts.below = belowCount;
       probabilities.above = probability(aboveCount);
@@ -65,7 +66,9 @@
     return {
       total, counts, probabilities, percentages,
       range: { lower, upper },
-      isPair
+      isPair,
+      isSevenEight,
+      postMultiplier: isSevenEight ? 2 : (isPair ? 3 : 2)
     };
   }
 
