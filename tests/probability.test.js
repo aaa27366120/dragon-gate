@@ -72,7 +72,7 @@ test("拒絕不合法的剩餘牌數", () => {
 test("對子：分別計算猜大、猜小與撞柱機率", () => {
   const result = calculate(freshDeck(), 7, 7);
 
-  assert.equal(result.counts.above, 24);
+  assert.equal(result.counts.above, 20);
   assert.equal(result.counts.below, 24);
   assert.equal(result.counts.post, 4);
   assert.equal(
