@@ -76,15 +76,6 @@
       <div class="subtitle">牌面紀錄與機率分析工具</div>
     </header>
 
-    <section class="panel deck-panel">
-      <h2>一、牌組設定</h2>
-      <div class="deck-setting">
-        <label for="deckCount">使用牌組數量：</label>
-        <input type="number" id="deckCount" value="1" min="1" max="20" step="1" inputmode="numeric">
-        <span>副（每個點數每副 4 張）</span>
-      </div>
-    </section>
-
     <section class="panel">
       <h2>二、輸入已發出的牌</h2>
       <p>請依照實際發牌順序，點選已經出現的牌。</p>
@@ -110,12 +101,13 @@
     </section>
 
     <section class="panel">
-      <h2>三、已發出的牌面紀錄</h2>
+      <h2>二、已發出的牌面紀錄</h2>
+      <p class="hint">畫面只顯示最近 16 張；更早的牌仍會完整納入剩餘牌數與機率計算。</p>
       <div class="card-history" id="cardHistory"><span class="empty-message">目前尚無牌面紀錄</span></div>
     </section>
 
 <section class="panel">
-      <h2>四、下一張牌分析</h2>
+      <h2>三、下一張牌分析</h2>
       <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，可猜大或猜小；若選到相連點數（例如 5、6），可猜大於較大的門柱或小於較小的門柱；開出任一門柱即為撞柱。</p>
       <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
       <div class="probability-grid">
@@ -123,6 +115,15 @@
         <div class="probability-item"><span id="secondOutcomeLabel">區間外（不含撞柱）</span><span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
         <div class="probability-item">撞柱<span class="probability-value" id="postProbability">—</span><div class="probability-count" id="postCount">—</div></div>
         <div class="probability-item">合計<span class="probability-value" id="totalProbability">—</span><div class="probability-count">三種結果機率總和</div></div>
+      </div>
+    </section>
+
+    <section class="panel deck-panel">
+      <h2>四、牌組設定</h2>
+      <div class="deck-setting">
+        <label for="deckCount">使用牌組數量：</label>
+        <input type="number" id="deckCount" value="1" min="1" max="20" step="1" inputmode="numeric">
+        <span>副（每個點數每副 4 張）</span>
       </div>
     </section>
 
@@ -233,7 +234,8 @@
         empty.textContent = "目前尚無牌面紀錄";
         cardHistoryDisplay.appendChild(empty);
       } else {
-        for (let index = cardHistory.length - 1; index >= 0; index -= 1) {
+        const oldestVisibleIndex = Math.max(0, cardHistory.length - 16);
+        for (let index = cardHistory.length - 1; index >= oldestVisibleIndex; index -= 1) {
           const cardElement = document.createElement("button");
           cardElement.type = "button";
           cardElement.className = "history-card" + (selectedIndices.includes(index) ? " selected" : "");
