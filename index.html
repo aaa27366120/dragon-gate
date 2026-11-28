@@ -288,6 +288,7 @@
         keptCounts[card - 1] += 1;
         return true;
       });
+      selectedIndices = cardHistory.length >= 2 ? [cardHistory.length - 2, cardHistory.length - 1] : [];
       updateDisplay();
     });
 
