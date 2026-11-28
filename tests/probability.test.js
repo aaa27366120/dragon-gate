@@ -82,3 +82,14 @@ test("對子：分別計算猜大、猜小與撞柱機率", () => {
   assert.equal(result.percentages.above, (24 / 52) * 100);
   assert.equal(result.percentages.below, (24 / 52) * 100);
 });
+
+test("7、8 特殊門：分開計算大於 8、小於 7 與撞柱", () => {
+  const result = calculate(freshDeck(), 7, 8);
+
+  assert.equal(result.isSevenEight, true);
+  assert.equal(result.counts.above, 20);
+  assert.equal(result.counts.below, 24);
+  assert.equal(result.counts.post, 8);
+  assert.equal(result.postMultiplier, 2);
+  assert.equal(result.counts.above + result.counts.below + result.counts.post, 52);
+});
