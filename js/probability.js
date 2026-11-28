@@ -37,8 +37,10 @@
     let belowCount = 0;
     const isSevenEight = (firstCard === 7 && secondCard === 8) || (firstCard === 8 && secondCard === 7);
     if (isPair || isSevenEight) {
-      for (let value = firstCard + 1; value <= 13; value += 1) aboveCount += remainingCounts[value - 1];
-      for (let value = 1; value < firstCard; value += 1) belowCount += remainingCounts[value - 1];
+      const highThreshold = isSevenEight ? 8 : firstCard;
+      const lowThreshold = isSevenEight ? 7 : firstCard;
+      for (let value = highThreshold + 1; value <= 13; value += 1) aboveCount += remainingCounts[value - 1];
+      for (let value = 1; value < lowThreshold; value += 1) belowCount += remainingCounts[value - 1];
     }
 
     const probability = (count) => total === 0 ? 0 : count / total;
