@@ -47,7 +47,7 @@
       font-size: 22px; font-weight: bold;
     }
     .empty-message { color: #999; font-size: 14px; }
-    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
+    .history-card { cursor: pointer; position: relative; }\n    .history-card.selected { outline: 3px solid #294d7a; background: #e8eef8; }\n    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
     .probability-count { color: #666; font-size: 13px; margin-top: 4px; }
     .range-info { margin: 0 0 14px; font-weight: bold; color: #34445c; }
     .remaining-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
@@ -104,7 +104,7 @@
     </section>
 
     <section class="panel">
-      <h2>三、目前牌組狀態</h2>
+      <h2>四、目前牌組狀態</h2>
       <div class="stats">
         <div class="stat-item">已發出牌數<span class="stat-value" id="dealtCount">0</span></div>
         <div class="stat-item">剩餘牌數<span class="stat-value" id="remainingCount">52</span></div>
@@ -112,22 +112,22 @@
     </section>
 
     <section class="panel">
-      <h2>四、已發出的牌面紀錄</h2>
+      <h2>五、已發出的牌面紀錄</h2>
       <div class="card-history" id="cardHistory"><span class="empty-message">目前尚無牌面紀錄</span></div>
     </section>
 
     <section class="panel">
-      <h2>五、目前各點數剩餘張數</h2>
+      <h2>六、目前各點數剩餘張數</h2>
       <div class="remaining-grid" id="remainingGrid"></div>
     </section>
 
     <section class="panel">
-      <h2>六、下一張牌機率分析</h2>
-      <p class="hint">以下暫以「最近輸入的兩張牌」作為門柱兩側，依目前剩餘牌數計算。尚未套用桃園、彰化等地方規則。</p>
-      <p class="range-info" id="rangeInfo">請先輸入至少兩張牌</p>
+      <h2>三、下一張牌分析</h2>
+      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，系統會分別計算猜大、猜小及撞柱機率。</p>
+      <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
       <div class="probability-grid">
-        <div class="probability-item">區間內<span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
-        <div class="probability-item">區間外（不含撞柱）<span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
+        <div class="probability-item"><span id="firstOutcomeLabel">區間內</span><span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
+        <div class="probability-item"><span id="secondOutcomeLabel">區間外（不含撞柱）</span><span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
         <div class="probability-item">撞柱<span class="probability-value" id="postProbability">—</span><div class="probability-count" id="postCount">—</div></div>
         <div class="probability-item">合計<span class="probability-value" id="totalProbability">—</span><div class="probability-count">三種結果機率總和</div></div>
       </div>
@@ -149,7 +149,7 @@
     const remainingGrid = document.getElementById("remainingGrid");
     const undoButton = document.getElementById("undoButton");
     const resetButton = document.getElementById("resetButton");
-    let cardHistory = [];
+    let cardHistory = [];\n    let selectedIndices = [];
 
     function getDeckCount() {
       return Math.max(1, Math.min(20, Number(deckCountInput.value) || 1));
@@ -171,8 +171,12 @@
 
     function renderProbability(remainingCounts) {
       const ids = ["inside", "outside", "post"];
-      if (cardHistory.length < 2) {
-        document.getElementById("rangeInfo").textContent = "請先輸入至少兩張牌";
+      const firstLabel = document.getElementById("firstOutcomeLabel");
+      const secondLabel = document.getElementById("secondOutcomeLabel");
+      if (selectedIndices.length !== 2) {
+        document.getElementById("rangeInfo").textContent = selectedIndices.length === 1 ? "已選 1 張，請再選擇另一張牌" : "請在牌面紀錄中選擇兩張牌";
+        firstLabel.textContent = "區間內";
+        secondLabel.textContent = "區間外（不含撞柱）";
         ids.forEach((id) => {
           document.getElementById(id + "Probability").textContent = "—";
           document.getElementById(id + "Count").textContent = "—";
@@ -180,25 +184,21 @@
         document.getElementById("totalProbability").textContent = "—";
         return;
       }
-
-      const first = cardHistory[cardHistory.length - 2];
-      const second = cardHistory[cardHistory.length - 1];
-      const result = window.DragonGateProbability.calculateProbabilities(
-        remainingCounts, first, second
-      );
-
-      document.getElementById("rangeInfo").textContent =
-        "目前門柱：" + getCardName(first) + " 與 " + getCardName(second) +
-        (result.isPair ? "（對子）" : "（由小到大：" + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
-
-      ids.forEach((id) => {
-        document.getElementById(id + "Probability").textContent =
-          formatPercent(result.percentages[id]);
-        document.getElementById(id + "Count").textContent =
-          result.counts[id] + " 張 / " + result.total + " 張";
+      const first = cardHistory[selectedIndices[0]];
+      const second = cardHistory[selectedIndices[1]];
+      const result = window.DragonGateProbability.calculateProbabilities(remainingCounts, first, second);
+      const isPair = result.isPair;
+      document.getElementById("rangeInfo").textContent = "分析門柱：" + getCardName(first) + " 與 " + getCardName(second) +
+        (isPair ? "（對子：可選擇猜大或猜小）" : "（區間 " + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
+      const firstKey = isPair ? "above" : "inside";
+      const secondKey = isPair ? "below" : "outside";
+      firstLabel.textContent = isPair ? "猜大（高於 " + getCardName(first) + "）" : "區間內";
+      secondLabel.textContent = isPair ? "猜小（低於 " + getCardName(first) + "）" : "區間外（不含撞柱）";
+      [[firstKey, "inside"], [secondKey, "outside"], ["post", "post"]].forEach(([key, id]) => {
+        document.getElementById(id + "Probability").textContent = formatPercent(result.percentages[key]);
+        document.getElementById(id + "Count").textContent = result.counts[key] + " 張 / " + result.total + " 張";
       });
-
-      const sum = result.percentages.inside + result.percentages.outside + result.percentages.post;
+      const sum = result.percentages[firstKey] + result.percentages[secondKey] + result.percentages.post;
       document.getElementById("totalProbability").textContent = formatPercent(sum);
     }
 
@@ -210,22 +210,24 @@
       dealtCountDisplay.textContent = cardHistory.length;
       remainingCountDisplay.textContent = remainingCards;
       cardHistoryDisplay.innerHTML = "";
-
       if (cardHistory.length === 0) {
         const empty = document.createElement("span");
         empty.className = "empty-message";
         empty.textContent = "目前尚無牌面紀錄";
         cardHistoryDisplay.appendChild(empty);
       } else {
-        cardHistory.forEach((card) => {
-          const cardElement = document.createElement("div");
-          cardElement.className = "history-card";
-          cardElement.textContent = getCardName(card);
+        for (let index = cardHistory.length - 1; index >= 0; index -= 1) {
+          const cardElement = document.createElement("button");
+          cardElement.type = "button";
+          cardElement.className = "history-card" + (selectedIndices.includes(index) ? " selected" : "");
+          cardElement.textContent = getCardName(cardHistory[index]);
+          cardElement.title = "點選以選取這張牌進行分析";
+          cardElement.dataset.historyIndex = String(index);
           cardHistoryDisplay.appendChild(cardElement);
-        });
+        }
       }
 
-      remainingGrid.innerHTML = "";
+            remainingGrid.innerHTML = "";
       remainingCounts.forEach((count, index) => {
         const item = document.createElement("div");
         item.className = "remaining-item";
@@ -279,6 +281,20 @@
         keptCounts[card - 1] += 1;
         return true;
       });
+      updateDisplay();
+    });
+
+    cardHistoryDisplay.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-history-index]");
+      if (!button) return;
+      const index = Number(button.dataset.historyIndex);
+      if (selectedIndices.includes(index)) {
+        selectedIndices = selectedIndices.filter((item) => item !== index);
+      } else if (selectedIndices.length < 2) {
+        selectedIndices.push(index);
+      } else {
+        selectedIndices = [selectedIndices[1], index];
+      }
       updateDisplay();
     });
 
