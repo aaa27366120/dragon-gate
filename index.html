@@ -19,7 +19,11 @@
       background: white; padding: 20px; margin-bottom: 18px;
       border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-    .deck-setting { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .deck-setting { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; font-size: 14px; }
+    .deck-setting input { width: 58px; padding: 6px 5px; font-size: 15px; }
+    .deck-panel { padding: 12px 14px; margin-bottom: 12px; }
+    .deck-panel h2 { font-size: 16px; margin-bottom: 9px; }
+    .deck-setting span { font-size: 12px; color: #777; }
     input {
       padding: 9px; width: 90px; border: 1px solid #ccc;
       border-radius: 6px; font-size: 16px;
@@ -71,11 +75,11 @@
       <div class="subtitle">牌面紀錄與機率分析工具</div>
     </header>
 
-    <section class="panel">
+    <section class="panel deck-panel">
       <h2>一、牌組設定</h2>
       <div class="deck-setting">
         <label for="deckCount">使用牌組數量：</label>
-        <input type="number" id="deckCount" value="1" min="1" max="20">
+        <input type="number" id="deckCount" value="1" min="1" max="20" step="1" inputmode="numeric">
         <span>副（每個點數每副 4 張）</span>
       </div>
     </section>
@@ -105,8 +109,13 @@
     </section>
 
     <section class="panel">
-      <h2>三、下一張牌分析</h2>
-      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，系統會分別計算猜大、猜小及撞柱機率。</p>
+      <h2>三、已發出的牌面紀錄</h2>
+      <div class="card-history" id="cardHistory"><span class="empty-message">目前尚無牌面紀錄</span></div>
+    </section>
+
+<section class="panel">
+      <h2>四、下一張牌分析</h2>
+      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，可猜大或猜小；若選到 7、8，可猜大於 8 或小於 7，開出 7 或 8 則撞柱賠兩倍。</p>
       <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
       <div class="probability-grid">
         <div class="probability-item"><span id="firstOutcomeLabel">區間內</span><span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
@@ -117,17 +126,14 @@
     </section>
 
     <section class="panel">
-      <h2>四、目前牌組狀態</h2>
+      <h2>五、目前牌組狀態</h2>
       <div class="stats">
         <div class="stat-item">已發出牌數<span class="stat-value" id="dealtCount">0</span></div>
         <div class="stat-item">剩餘牌數<span class="stat-value" id="remainingCount">52</span></div>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>五、已發出的牌面紀錄</h2>
-      <div class="card-history" id="cardHistory"><span class="empty-message">目前尚無牌面紀錄</span></div>
-    </section>
+    
 
     <section class="panel">
       <h2>六、目前各點數剩餘張數</h2>
@@ -177,7 +183,7 @@
       const firstLabel = document.getElementById("firstOutcomeLabel");
       const secondLabel = document.getElementById("secondOutcomeLabel");
       if (selectedIndices.length !== 2) {
-        document.getElementById("rangeInfo").textContent = selectedIndices.length === 1 ? "已選 1 張，請再選擇另一張牌" : "請在牌面紀錄中選擇兩張牌";
+        document.getElementById("rangeInfo").textContent = selectedIndices.length === 1 ? "已選 1 張，請再選擇另一張牌" : "請在「已發出的牌面紀錄」中選擇兩張牌";
         firstLabel.textContent = "區間內";
         secondLabel.textContent = "區間外（不含撞柱）";
         ids.forEach((id) => {
@@ -191,18 +197,24 @@
       const second = cardHistory[selectedIndices[1]];
       const result = window.DragonGateProbability.calculateProbabilities(remainingCounts, first, second);
       const isPair = result.isPair;
+      const isSevenEight = (first === 7 && second === 8) || (first === 8 && second === 7);
       document.getElementById("rangeInfo").textContent = "分析門柱：" + getCardName(first) + " 與 " + getCardName(second) +
-        (isPair ? "（對子：可選擇猜大或猜小）" : "（區間 " + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
-      const firstKey = isPair ? "above" : "inside";
-      const secondKey = isPair ? "below" : "outside";
-      firstLabel.textContent = isPair ? "猜大（高於 " + getCardName(first) + "）" : "區間內";
-      secondLabel.textContent = isPair ? "猜小（低於 " + getCardName(first) + "）" : "區間外（不含撞柱）";
+        (isPair ? "（對子：可選擇猜大或猜小）" :
+         isSevenEight ? "（特殊門：可猜大於 8 或小於 7；開出 7 或 8 撞柱賠兩倍）" :
+         "（區間 " + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
+      const firstKey = (isPair || isSevenEight) ? "above" : "inside";
+      const secondKey = (isPair || isSevenEight) ? "below" : "outside";
+      firstLabel.textContent = isPair ? "猜大（高於 " + getCardName(first) + "）" :
+        isSevenEight ? "猜大（高於 8）" : "區間內";
+      secondLabel.textContent = isPair ? "猜小（低於 " + getCardName(first) + "）" :
+        isSevenEight ? "猜小（低於 7）" : "區間外（不含撞柱）";
       [[firstKey, "inside"], [secondKey, "outside"], ["post", "post"]].forEach(([key, id]) => {
         document.getElementById(id + "Probability").textContent = formatPercent(result.percentages[key]);
         document.getElementById(id + "Count").textContent = result.counts[key] + " 張 / " + result.total + " 張";
       });
       const sum = result.percentages[firstKey] + result.percentages[secondKey] + result.percentages.post;
       document.getElementById("totalProbability").textContent = formatPercent(sum);
+      if (isSevenEight) document.getElementById("postCount").textContent += "（賠 2 倍）";
     }
 
     function updateDisplay() {
