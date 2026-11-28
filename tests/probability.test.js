@@ -68,3 +68,17 @@ test("拒絕不合法的剩餘牌數", () => {
   assert.throws(() => calculate(Array(12).fill(4), 5, 9), TypeError);
   assert.throws(() => calculate([...freshDeck().slice(0, 12), -1], 5, 9), RangeError);
 });
+
+test("對子：分別計算猜大、猜小與撞柱機率", () => {
+  const result = calculate(freshDeck(), 7, 7);
+
+  assert.equal(result.counts.above, 24);
+  assert.equal(result.counts.below, 24);
+  assert.equal(result.counts.post, 4);
+  assert.equal(
+    result.counts.above + result.counts.below + result.counts.post,
+    52
+  );
+  assert.equal(result.percentages.above, (24 / 52) * 100);
+  assert.equal(result.percentages.below, (24 / 52) * 100);
+});
