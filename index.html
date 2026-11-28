@@ -47,7 +47,8 @@
       font-size: 22px; font-weight: bold;
     }
     .empty-message { color: #999; font-size: 14px; }
-    .history-card { cursor: pointer; position: relative; }\n    .history-card.selected { outline: 3px solid #294d7a; background: #e8eef8; }\n    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
+    .history-card { cursor: pointer; position: relative; }
+    .history-card.selected { outline: 3px solid #294d7a; background: #e8eef8; }\n    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
     .probability-count { color: #666; font-size: 13px; margin-top: 4px; }
     .range-info { margin: 0 0 14px; font-weight: bold; color: #34445c; }
     .remaining-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
@@ -104,6 +105,18 @@
     </section>
 
     <section class="panel">
+      <h2>三、下一張牌分析</h2>
+      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，系統會分別計算猜大、猜小及撞柱機率。</p>
+      <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
+      <div class="probability-grid">
+        <div class="probability-item"><span id="firstOutcomeLabel">區間內</span><span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
+        <div class="probability-item"><span id="secondOutcomeLabel">區間外（不含撞柱）</span><span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
+        <div class="probability-item">撞柱<span class="probability-value" id="postProbability">—</span><div class="probability-count" id="postCount">—</div></div>
+        <div class="probability-item">合計<span class="probability-value" id="totalProbability">—</span><div class="probability-count">三種結果機率總和</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>四、目前牌組狀態</h2>
       <div class="stats">
         <div class="stat-item">已發出牌數<span class="stat-value" id="dealtCount">0</span></div>
@@ -121,17 +134,7 @@
       <div class="remaining-grid" id="remainingGrid"></div>
     </section>
 
-    <section class="panel">
-      <h2>三、下一張牌分析</h2>
-      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，系統會分別計算猜大、猜小及撞柱機率。</p>
-      <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
-      <div class="probability-grid">
-        <div class="probability-item"><span id="firstOutcomeLabel">區間內</span><span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
-        <div class="probability-item"><span id="secondOutcomeLabel">區間外（不含撞柱）</span><span class="probability-value" id="outsideProbability">—</span><div class="probability-count" id="outsideCount">—</div></div>
-        <div class="probability-item">撞柱<span class="probability-value" id="postProbability">—</span><div class="probability-count" id="postCount">—</div></div>
-        <div class="probability-item">合計<span class="probability-value" id="totalProbability">—</span><div class="probability-count">三種結果機率總和</div></div>
-      </div>
-    </section>
+
 
     <section class="panel">
       <h2>七、下注建議</h2>
@@ -251,6 +254,7 @@
         const cardNumber = Number(button.dataset.card);
         if (getRemainingCounts()[cardNumber - 1] > 0) {
           cardHistory.push(cardNumber);
+          selectedIndices = cardHistory.length >= 2 ? [cardHistory.length - 2, cardHistory.length - 1] : [];
           updateDisplay();
         }
       });
@@ -259,6 +263,8 @@
     undoButton.addEventListener("click", () => {
       if (cardHistory.length > 0) {
         cardHistory.pop();
+        selectedIndices = selectedIndices.filter((index) => index < cardHistory.length);
+        if (selectedIndices.length === 1 && cardHistory.length >= 2) selectedIndices = [cardHistory.length - 2, cardHistory.length - 1];
         updateDisplay();
       }
     });
@@ -266,6 +272,7 @@
     resetButton.addEventListener("click", () => {
       if (confirm("確定要重新洗牌並清除所有牌面紀錄嗎？")) {
         cardHistory = [];
+        selectedIndices = [];
         updateDisplay();
       }
     });
