@@ -52,7 +52,8 @@
     }
     .empty-message { color: #999; font-size: 14px; }
     .history-card { cursor: pointer; position: relative; }
-    .history-card.selected { outline: 3px solid #294d7a; background: #e8eef8; }\n    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
+    .history-card.selected { outline: 3px solid #294d7a; background: #e8eef8; }
+    .probability-value { display: block; margin-top: 7px; font-size: 26px; font-weight: bold; color: #294d7a; }
     .probability-count { color: #666; font-size: 13px; margin-top: 4px; }
     .range-info { margin: 0 0 14px; font-weight: bold; color: #34445c; }
     .remaining-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
@@ -158,7 +159,8 @@
     const remainingGrid = document.getElementById("remainingGrid");
     const undoButton = document.getElementById("undoButton");
     const resetButton = document.getElementById("resetButton");
-    let cardHistory = [];\n    let selectedIndices = [];
+    let cardHistory = [];
+    let selectedIndices = [];
 
     function getDeckCount() {
       return Math.max(1, Math.min(20, Number(deckCountInput.value) || 1));
