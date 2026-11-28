@@ -116,7 +116,7 @@
 
 <section class="panel">
       <h2>四、下一張牌分析</h2>
-      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，可猜大或猜小；若選到 7、8，可猜大於 8 或小於 7，開出 7 或 8 則撞柱賠兩倍。</p>
+      <p class="hint">請在「牌面紀錄」中選擇任意兩張牌作為門柱。若選到相同點數的對子，可猜大或猜小；若選到相連點數（例如 5、6），可猜大於較大的門柱或小於較小的門柱；開出任一門柱即為撞柱。</p>
       <p class="range-info" id="rangeInfo">請先輸入並選擇兩張牌</p>
       <div class="probability-grid">
         <div class="probability-item"><span id="firstOutcomeLabel">區間內</span><span class="probability-value" id="insideProbability">—</span><div class="probability-count" id="insideCount">—</div></div>
@@ -199,24 +199,24 @@
       const second = cardHistory[selectedIndices[1]];
       const result = window.DragonGateProbability.calculateProbabilities(remainingCounts, first, second);
       const isPair = result.isPair;
-      const isSevenEight = (first === 7 && second === 8) || (first === 8 && second === 7);
+      const isAdjacent = result.isAdjacent;
       document.getElementById("rangeInfo").textContent = "分析門柱：" + getCardName(first) + " 與 " + getCardName(second) +
         (isPair ? "（對子：可選擇猜大或猜小）" :
-         isSevenEight ? "（特殊門：可猜大於 8 或小於 7；開出 7 或 8 撞柱賠兩倍）" :
+         isAdjacent ? "（相連門柱：可猜大於 " + getCardName(result.range.upper) + " 或小於 " + getCardName(result.range.lower) + "）" :
          "（區間 " + getCardName(result.range.lower) + "～" + getCardName(result.range.upper) + "）");
-      const firstKey = (isPair || isSevenEight) ? "above" : "inside";
-      const secondKey = (isPair || isSevenEight) ? "below" : "outside";
+      const firstKey = (isPair || isAdjacent) ? "above" : "inside";
+      const secondKey = (isPair || isAdjacent) ? "below" : "outside";
       firstLabel.textContent = isPair ? "猜大（高於 " + getCardName(first) + "）" :
-        isSevenEight ? "猜大（高於 8）" : "區間內";
+        isAdjacent ? "猜大（高於 " + getCardName(result.range.upper) + "）" : "區間內";
       secondLabel.textContent = isPair ? "猜小（低於 " + getCardName(first) + "）" :
-        isSevenEight ? "猜小（低於 7）" : "區間外（不含撞柱）";
+        isAdjacent ? "猜小（低於 " + getCardName(result.range.lower) + "）" : "區間外（不含撞柱）";
       [[firstKey, "inside"], [secondKey, "outside"], ["post", "post"]].forEach(([key, id]) => {
         document.getElementById(id + "Probability").textContent = formatPercent(result.percentages[key]);
         document.getElementById(id + "Count").textContent = result.counts[key] + " 張 / " + result.total + " 張";
       });
       const sum = result.percentages[firstKey] + result.percentages[secondKey] + result.percentages.post;
       document.getElementById("totalProbability").textContent = formatPercent(sum);
-      if (isSevenEight) document.getElementById("postCount").textContent += "（賠 2 倍）";
+      if (result.isSevenEight) document.getElementById("postCount").textContent += "（賠 2 倍）";
     }
 
     function updateDisplay() {
