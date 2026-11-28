@@ -23,6 +23,8 @@
     const lower = Math.min(firstCard, secondCard);
     const upper = Math.max(firstCard, secondCard);
     const isPair = firstCard === secondCard;
+    const isAdjacent = !isPair && upper - lower === 1;
+    const isSevenEight = isAdjacent && lower === 7 && upper === 8;
     const postCount = isPair
       ? remainingCounts[firstCard - 1]
       : remainingCounts[firstCard - 1] + remainingCounts[secondCard - 1];
@@ -35,10 +37,9 @@
 
     let aboveCount = 0;
     let belowCount = 0;
-    const isSevenEight = (firstCard === 7 && secondCard === 8) || (firstCard === 8 && secondCard === 7);
-    if (isPair || isSevenEight) {
-      const highThreshold = isSevenEight ? 8 : firstCard;
-      const lowThreshold = isSevenEight ? 7 : firstCard;
+    if (isPair || isAdjacent) {
+      const highThreshold = isPair ? firstCard : upper;
+      const lowThreshold = isPair ? firstCard : lower;
       for (let value = highThreshold + 1; value <= 13; value += 1) aboveCount += remainingCounts[value - 1];
       for (let value = 1; value < lowThreshold; value += 1) belowCount += remainingCounts[value - 1];
     }
@@ -56,7 +57,7 @@
       post: probabilities.post * 100
     };
 
-    if (isPair || isSevenEight) {
+    if (isPair || isAdjacent) {
       counts.above = aboveCount;
       counts.below = belowCount;
       probabilities.above = probability(aboveCount);
@@ -69,6 +70,7 @@
       total, counts, probabilities, percentages,
       range: { lower, upper },
       isPair,
+      isAdjacent,
       isSevenEight,
       postMultiplier: isSevenEight ? 2 : (isPair ? 3 : 2)
     };
